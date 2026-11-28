@@ -29,8 +29,8 @@ def client():
 def sent_messages(monkeypatch):
     messages = []
 
-    def fake_send(recipient, subject, text):
-        messages.append({"to": recipient, "subject": subject, "text": text})
+    def fake_send(recipient, subject, text, html=None):
+        messages.append({"to": recipient, "subject": subject, "text": text, "html": html})
         return "email-id"
 
     monkeypatch.setattr(mailer, "send_message", fake_send)

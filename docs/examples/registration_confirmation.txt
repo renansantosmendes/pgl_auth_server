@@ -1,0 +1,11 @@
+Subject: Confirme seu cadastro - pgl_auth
+
+Olá,
+
+Recebemos um pedido de cadastro para a sua matrícula no proxy de modelos de IA da disciplina. Para concluir, abra o link abaixo:
+
+https://pglauthfrontend.vercel.app/confirmar?token=EXAMPLE-TOKEN-NOT-VALID
+
+O link vale por 10 minutos. Depois disso, será preciso fazer o cadastro novamente.
+
+Se você não fez esse pedido, ignore esta mensagem. Nenhuma conta será criada sem a confirmação.

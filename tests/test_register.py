@@ -154,3 +154,16 @@ def test_register_duplicate_pending_request_is_accepted(client, monkeypatch, sen
 
     assert len(sent_messages) == 2
     assert len(database.statements_containing("ON CONFLICT (registration_number) DO UPDATE SET")) == 2
+
+
+def test_confirmation_email_has_an_html_body_with_the_link(client, monkeypatch, sent_messages):
+    use_database(monkeypatch, [ENROLLED])
+
+    client.post("/api/register", json=VALID_BODY)
+
+    message = sent_messages[0]
+    assert message["html"] is not None
+    assert "<!doctype html>" in message["html"]
+    assert "/confirmar?token=" in message["html"]
+    assert "Confirm my sign-up" in message["html"]
+    assert "/confirmar?token=" in message["text"]
