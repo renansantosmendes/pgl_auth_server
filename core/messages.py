@@ -69,7 +69,7 @@ def invitation_message(code: str) -> tuple[str, str]:
 
 
 def registration_confirmation_message(link: str) -> tuple[str, str]:
-    """Build the e-mail that asks a new student to confirm the registration.
+    """Build the plain-text version of the registration confirmation e-mail.
 
     Parameters
     ----------
@@ -86,16 +86,16 @@ def registration_confirmation_message(link: str) -> tuple[str, str]:
     >>> subject, body = registration_confirmation_message("https://x/confirmar")
     """
     minutes = int(CONFIRMATION_TTL.total_seconds() // 60)
-    subject = "Confirme seu cadastro - pgl_auth"
+    subject = "Confirm your sign-up - pgl_auth"
     text = (
-        "Olá,\n\n"
-        "Recebemos um pedido de cadastro para a sua matrícula no proxy de "
-        "modelos de IA da disciplina. Para concluir, abra o link abaixo:\n\n"
+        "Hello,\n\n"
+        "We received a sign-up request for your registration number in the AI "
+        "model proxy of the course. To finish, open the link below:\n\n"
         f"{link}\n\n"
-        f"O link vale por {minutes} minutos. Depois disso, será preciso fazer "
-        "o cadastro novamente.\n\n"
-        "Se você não fez esse pedido, ignore esta mensagem. Nenhuma conta será "
-        "criada sem a confirmação.\n"
+        f"The link expires in {minutes} minutes. After that, you will need to "
+        "sign up again.\n\n"
+        "Did not request this? Ignore this e-mail. No account will be created "
+        "without the confirmation.\n"
     )
     return subject, text
 

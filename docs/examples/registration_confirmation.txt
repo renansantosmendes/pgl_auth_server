@@ -1,11 +1,11 @@
-Subject: Confirme seu cadastro - pgl_auth
+Subject: Confirm your sign-up - pgl_auth
 
-Olá,
+Hello,
 
-Recebemos um pedido de cadastro para a sua matrícula no proxy de modelos de IA da disciplina. Para concluir, abra o link abaixo:
+We received a sign-up request for your registration number in the AI model proxy of the course. To finish, open the link below:
 
 https://pglauthfrontend.vercel.app/confirmar?token=EXAMPLE-TOKEN-NOT-VALID
 
-O link vale por 10 minutos. Depois disso, será preciso fazer o cadastro novamente.
+The link expires in 10 minutes. After that, you will need to sign up again.
 
-Se você não fez esse pedido, ignore esta mensagem. Nenhuma conta será criada sem a confirmação.
+Did not request this? Ignore this e-mail. No account will be created without the confirmation.
