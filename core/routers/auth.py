@@ -197,11 +197,15 @@ def register(payload: RegisterRequest) -> MessageResponse:
                 "Registration pending | registration_number=%s",
                 _mask(registration_number),
             )
-            subject, text = messages.registration_confirmation_message(
-                build_confirmation_link(token)
-            )
+            link = build_confirmation_link(token)
+            subject, text = messages.registration_confirmation_message(link)
             try:
-                mailer.send_message(email, subject, text)
+                mailer.send_message(
+                    email,
+                    subject,
+                    text,
+                    html=messages.registration_confirmation_html(link),
+                )
             except Exception:
                 logger.exception("Could not send the registration confirmation e-mail.")
                 raise HTTPException(

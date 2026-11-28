@@ -1,5 +1,6 @@
 import logging
 import os
+from typing import Optional
 
 import resend
 
@@ -12,6 +13,7 @@ def send_message(
     recipient: str,
     subject: str,
     text: str,
+    html: Optional[str] = None,
 ) -> str:
     """Send a plain-text e-mail through the Resend API.
 
@@ -26,7 +28,9 @@ def send_message(
     subject : str
         Subject line.
     text : str
-        Plain-text body.
+        Plain-text body, always sent as the fallback.
+    html : str | None
+        Optional HTML body. Clients that render HTML show it instead.
 
     Returns
     -------
@@ -64,6 +68,7 @@ def send_message(
                 "to": [recipient],
                 "subject": subject,
                 "text": text,
+                **({"html": html} if html else {}),
             }
         )
     except Exception as error:

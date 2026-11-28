@@ -1,0 +1,11 @@
+Subject: Confirm your sign-up - pgl_auth
+
+Hello,
+
+We received a sign-up request for your registration number in the AI model proxy of the course. To finish, open the link below:
+
+https://pglauthfrontend.vercel.app/confirmar?token=EXAMPLE-TOKEN-NOT-VALID
+
+The link expires in 10 minutes. After that, you will need to sign up again.
+
+Did not request this? Ignore this e-mail. No account will be created without the confirmation.
