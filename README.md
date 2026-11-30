@@ -21,7 +21,6 @@ As rotas protegidas usam `Authorization: Bearer <token>`. No Swagger em `/docs`,
 | Método e caminho | Quem usa | Descrição |
 | --- | --- | --- |
 | `POST /api/login` | aluno, professor | Valida matrícula e senha e devolve o token. |
-| `POST /api/register` | aluno | Primeiro cadastro da senha. Exige matrícula, e-mail, senha e confirmação. |
 | `POST /api/logout` | aluno | Revoga todos os tokens do aluno. |
 | `POST /api/password/change` | aluno (token) | Troca a senha informando a senha atual. Devolve um token novo. |
 | `POST /api/password/forgot` | aluno | Envia um código de 6 dígitos ao e-mail institucional. Sempre responde `202`. |
@@ -51,6 +50,31 @@ As rotas protegidas usam `Authorization: Bearer <token>`. No Swagger em `/docs`,
   minutos (`429`).
 - **Sessões:** cada token traz uma versão (`ver`). Logout, troca e redefinição de senha
   incrementam a versão, e tokens antigos passam a ser rejeitados.
+
+## Fluxo de cadastro
+
+O cadastro só cria a conta depois que o aluno abre o link recebido por e-mail. O link vale
+10 minutos e só pode ser usado uma vez.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant A as Aluno (pgl_auth)
+    participant S as pgl_auth_server
+    participant DB as Postgres (Neon)
+    participant M as Resend
+    participant F as Frontend (confirmar.html)
+    A->>S: POST /api/register {matricula, email, senha, senha_confirmacao}
+    S->>DB: confere matrícula ativa no roster e o login_id com o e-mail
+    S->>DB: grava a pendência com o hash da senha e o hash do token (10 min)
+    S->>M: envia o link <FRONTEND_BASE_URL>/confirmar?token=...
+    S-->>A: 202 (a conta ainda não existe)
+    A->>F: abre o link dentro do prazo
+    F->>S: POST /api/register/confirm {token}
+    S->>DB: confere o hash e a validade, e apaga a pendência
+    S->>DB: cria a conta com o hash guardado
+    S-->>F: 201 {registration_number}
+```
 
 ## Fluxo de redefinição de senha
 
@@ -88,6 +112,29 @@ sequenceDiagram
 - `core/mailer.py` e `core/messages.py` — envio e texto dos e-mails.
 - `db/migrations/002_account_security.sql` — tabelas e colunas de segurança.
 - `db/migrations/003_registration_confirmation.sql` — tabela `pending_registrations`, usada pelo cadastro com confirmação por e-mail.
+
+## Logs
+
+O servidor escreve logs com o módulo `logging` do Python, com um logger por área. No Vercel,
+eles aparecem em **Runtime Logs** do projeto.
+
+| Logger | O que registra |
+| --- | --- |
+| `pgl_auth_server.auth` | cadastro recebido, confirmação, login, logout e troca de senha |
+| `pgl_auth_server.password` | pedidos e conclusões de redefinição de senha |
+| `pgl_auth_server.professor` | ações do professor sobre as contas dos alunos |
+| `pgl_auth_server.students` | consultas e remoções de alunos |
+| `pgl_auth_server.mailer` | envio de e-mails, com erro quando o Resend recusa o envio ou a chave não existe |
+
+A matrícula aparece só com os dois últimos dígitos, e o e-mail com a primeira letra. Senhas,
+tokens e hashes nunca são registrados.
+
+Além dos logs, os eventos de segurança são gravados na tabela `pgl_auth.audit_log`, no Neon:
+`login_success`, `login_failed`, `login_denied`, `logout`, `password_changed`,
+`password_change_failed`, `password_reset_requested`, `password_reset`,
+`password_reset_failed` e `register_confirmed`. Essa tabela pode ser consultada com SQL.
+
+`LOG_LEVEL` define o nível dos logs. O padrão é `INFO`.
 
 ## Variáveis de ambiente
 
